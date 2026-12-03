@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#f4ead8" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta property="og:title" content="卜卜洗澡啦！Bobo's Bath Time" />
+<meta property="og:description" content="真实卜卜照片 · 单指水枪 · 双指旋转 · 手机互动洗澡小游戏" />
+<meta property="og:image" content="assets/icons/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="description" content="《卜卜洗澡啦！》——用真实卜卜照片制作的手机端 3D 互动洗澡小游戏。单指水枪冲洗泥巴，双指转动卜卜，把它洗得干干净净。" />
+<title>卜卜洗澡啦！Bobo's Bath Time</title>
+<link rel="icon" type="image/png" href="assets/icons/favicon.png" />
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+<link rel="preload" as="image" href="assets/bobo/bobo_front_icon.png" />
+<link rel="preload" as="image" href="assets/bobo/bobo_side_right.png" />
+<link rel="preload" as="image" href="assets/bg/bath.jpg" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+<main id="app">
+  <section id="stage" aria-label="卜卜洗澡啦互动游戏">
+    <canvas id="game" aria-hidden="true"></canvas>
+
+    <div id="vignette" aria-hidden="true"></div>
+
+    <div id="hud" class="ui-layer">
+      <div class="progress-wrap" aria-live="polite">
+        <div class="progress-pill">
+          <span class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2.5c3.3 4.2 6.1 7.6 6.1 11.2A6.1 6.1 0 0 1 12 19.8a6.1 6.1 0 0 1-6.1-6.1C5.9 10.1 8.7 6.7 12 2.5Z" fill="currentColor"/><path d="M9 13.4c.3 1.8 1.4 2.8 3 3.1" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".75"/></svg>
+          </span>
+          <span class="progress-label">卜卜清洁度</span>
+          <b id="progressPct">0%</b>
+        </div>
+        <div class="progress-track"><div id="progressFill"></div><i id="progressBubble"></i></div>
+      </div>
+      <div class="hud-actions">
+        <button id="helpBtn" class="icon-btn" type="button" aria-label="查看玩法">
+          <svg viewBox="0 0 24 24"><path d="M9.2 9a2.9 2.9 0 1 1 4.3 2.6c-.9.5-1.5 1.1-1.5 2.1v.3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.2" fill="currentColor"/></svg>
+        </button>
+        <button id="muteBtn" class="icon-btn" type="button" aria-label="打开或关闭声音">
+          <svg class="ico-on" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2l4.2 3.4V6.1L7.2 9.5H4Z" fill="currentColor"/><path d="M15.2 8.5a5 5 0 0 1 0 7M17.8 6a8.4 8.4 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <svg class="ico-off" viewBox="0 0 24 24"><path d="M4 9.5v5h3.2l4.2 3.4V6.1L7.2 9.5H4Z" fill="currentColor"/><path d="m15.5 9.5 4 5m0-5-4 5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="startScreen" class="screen">
+      <div class="start-top">
+        <p class="eyebrow">BOBO&rsquo;S BATH TIME</p>
+        <h1>卜卜<span>洗澡啦</span>！</h1>
+        <svg class="title-squiggle" viewBox="0 0 280 26" aria-hidden="true"><path d="M4 17c38-12 72-12 108-6 34 5 64 6 96-2 26-7 49-7 68-1" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>
+        <p class="subtitle-card">哎呀！卜卜变成小泥人了，<br>快来帮它洗干净！</p>
+      </div>
+      <div class="start-bottom">
+        <button id="startBtn" class="primary-btn start-btn" type="button">
+          <span class="btn-ripple" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.3 4.2 6.1 7.6 6.1 11.2A6.1 6.1 0 0 1 12 19.8a6.1 6.1 0 0 1-6.1-6.1C5.9 10.1 8.7 6.7 12 2.5Z" fill="currentColor"/></svg>
+          开始洗澡
+        </button>
+        <button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">
+          <span class="sound-dot"></span><span id="soundToggleText">声音已开启</span>
+        </button>
+        <p class="start-note">真实卜卜照片 · 单指冲水 · 双指转动</p>
+      </div>
+    </div>
+
+    <div id="gestureHint" class="gesture-hint" aria-hidden="true">
+      <div class="gesture-fingers"><i></i><i></i></div>
+      <div class="gesture-arrow">↔</div>
+      <span>双指拖动</span>
+    </div>
+
+    <div id="tutorial" class="tutorial" role="dialog" aria-label="玩法提示">
+      <button id="tutorialClose" class="tutorial-close" type="button" aria-label="关闭玩法提示">×</button>
+      <p class="tutorial-kicker">先学两招，马上开洗</p>
+      <div class="tut-row" data-tut="water">
+        <span class="tut-ico">💦</span>
+        <div><b>单指滑动</b><small>按住屏幕，控制水枪冲洗泥巴</small></div>
+        <span class="tut-check">✓</span>
+      </div>
+      <div class="tut-row" data-tut="turn">
+        <span class="tut-ico">🔄</span>
+        <div><b>双指拖动</b><small>四个面各25%，背面和侧面也要洗</small></div>
+        <span class="tut-check">✓</span>
+      </div>
+      <button id="tutorialOk" class="tutorial-ok" type="button">知道啦</button>
+    </div>
+
+    <div id="backHint" class="back-hint" aria-hidden="true">
+      <span class="rotate-mini"><svg viewBox="0 0 24 24"><path d="M19 8.5A8 8 0 1 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      转一圈，背面和侧面还有泥巴
+    </div>
+
+    <div id="hintBar" class="hint-bar">
+      <span class="hint-water">💦</span>
+      <span class="hint-main">按住喷水 · 单指移动</span>
+      <span class="hint-sep"></span>
+      <span class="hint-turn"><svg viewBox="0 0 24 24"><path d="M19 8.5A8 8 0 1 0 20 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>双指转动</span>
+    </div>
+
+    <div id="rotateBtns" class="rotate-btns" aria-hidden="true">
+      <button id="rotateLeft" class="rotate-btn" type="button" aria-label="向左转动卜卜"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button id="rotateRight" class="rotate-btn" type="button" aria-label="向右转动卜卜"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+
+    <div id="finishFlash" class="finish-flash" aria-hidden="true"></div>
+
+  <div id="completeScreen" class="complete-screen" aria-hidden="true">
+      <div class="complete-card">
+        <div class="complete-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="complete-eyebrow">ALL CLEAN · 100%</p>
+        <h2>洗干净啦！！</h2>
+        <p class="complete-sub">谢谢你帮卜卜洗澡～<br><span>它现在香香软软，亮晶晶的。</span></p>
+        <div class="complete-btns">
+          <button id="againBtn" class="primary-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8.5A8 8 0 1 0 20 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19 4v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            再帮卜卜洗一次
+          </button>
+          <button id="shareBtn" class="secondary-btn" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 12v7.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+            分享我的成果
+          </button>
+        </div>
+        <button id="homeBtn" class="text-btn" type="button">回到首页</button>
+      </div>
+    </div>
+
+    <div id="shareModal" class="share-modal" aria-hidden="true">
+      <div class="share-backdrop"></div>
+      <div class="share-card" role="dialog" aria-label="分享成果">
+        <div class="share-head"><b>卜卜的洗澡成果</b><button id="shareClose" class="share-close" type="button" aria-label="关闭">×</button></div>
+        <div class="share-img-wrap"><img id="shareImg" alt="卜卜洗澡前后对比图" /></div>
+        <div class="share-actions">
+          <button id="downloadBtn" class="primary-btn" type="button">保存图片</button>
+          <button id="nativeShareBtn" class="secondary-btn" type="button">系统分享</button>
+        </div>
+        <p class="share-note">把这份干净分享给朋友吧</p>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status"></div>
+
+    <div id="rotateDevice" aria-hidden="true"><div class="phone"></div><b>请把手机竖过来</b><small>卜卜在竖屏里等你帮它洗澡～</small></div>
+
+    <div id="loading" class="loading">
+      <div class="loading-bubbles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="loading-title">卜卜洗澡啦！</p>
+      <p class="loading-text">正在准备洗澡水…</p>
+      <div class="loading-bar"><i></i></div>
+    </div>
+
+    <div id="debugPanel" class="debug-panel" hidden>
+      <label><input type="checkbox" id="debugZones" /> 显示清洁分区</label>
+      <button id="debugFill" type="button">一键洗完</button>
+      <span id="debugInfo"></span>
+    </div>
+  </section>
+</main>
+<script src="game.js" defer></script>
+</body>
+</html>
